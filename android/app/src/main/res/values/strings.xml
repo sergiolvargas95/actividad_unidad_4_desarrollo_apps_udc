@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Aula Cursos</string>
+    <string name="title_activity_main">Aula Cursos</string>
+    <string name="package_name">com.udc.app_cursos</string>
+    <string name="custom_url_scheme">com.udc.app_cursos</string>
+</resources>

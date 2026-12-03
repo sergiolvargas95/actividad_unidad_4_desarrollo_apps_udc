@@ -1,0 +1,585 @@
+<ion-content [fullscreen]="true">
+  @if (isLogin) {
+  <main class="login-layout">
+    <section class="login-aside">
+      <div class="brand brand-light"><span class="brand-mark">C</span> Aula</div>
+      <div class="login-intro">
+        <span class="eyebrow">PLATAFORMA ACADÉMICA</span>
+        <h1>Todo el aprendizaje,<br />en un solo lugar.</h1>
+        <p>Administra cursos, usuarios e instituciones desde un espacio simple y conectado.</p>
+      </div>
+      <div class="aside-note"><span class="online-dot"></span> Gestión académica centralizada</div>
+    </section>
+
+    <section class="login-main">
+      <div class="login-card">
+        <div class="brand brand-dark"><span class="brand-mark">C</span> Aula</div>
+        <span class="eyebrow">BIENVENIDO DE NUEVO</span>
+        <h2>Iniciar sesión</h2>
+        <p class="muted">Ingresa tus credenciales para continuar.</p>
+        @if (errorMessage) {
+        <div class="notice notice-error" role="alert">{{ errorMessage }}</div>
+        }
+        <form (ngSubmit)="login()">
+          <label for="login-email">Correo electrónico</label>
+          <input
+            id="login-email"
+            name="loginEmail"
+            type="email"
+            autocomplete="username"
+            placeholder="nombre@institucion.edu"
+            [(ngModel)]="loginEmail"
+            required
+          />
+          <label for="login-password">Contraseña</label>
+          <input
+            id="login-password"
+            name="loginPassword"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Tu contraseña"
+            [(ngModel)]="loginPassword"
+            required
+          />
+          <ion-button expand="block" type="submit" [disabled]="loading">
+            @if (loading) { <ion-spinner name="crescent"></ion-spinner> } @else { Entrar a mi cuenta }
+          </ion-button>
+        </form>
+        <p class="login-foot">Acceso seguro para administradores y personal académico.</p>
+      </div>
+    </section>
+  </main>
+  } @else {
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand brand-dark" href="#" (click)="navigate('inicio'); $event.preventDefault()"
+        ><span class="brand-mark">C</span> Aula</a
+      >
+      <div class="workspace-label">ESPACIO DE TRABAJO</div>
+      <nav class="side-nav" aria-label="Navegación principal">
+        <button [class.active]="section === 'inicio'" (click)="navigate('inicio')">
+          <span class="nav-icon">⌂</span> Inicio
+        </button>
+        <button [class.active]="section === 'cursos'" (click)="navigate('cursos')">
+          <span class="nav-icon">▤</span> Cursos
+        </button>
+        <button [class.active]="section === 'usuarios'" (click)="navigate('usuarios')">
+          <span class="nav-icon">◉</span> Usuarios
+        </button>
+        <button [class.active]="section === 'reportes'" (click)="navigate('reportes')">
+          <span class="nav-icon">▥</span> Reportes
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="profile-avatar">A</div>
+        <div class="profile-copy"><strong>Administración</strong><span>Panel de gestión</span></div>
+        <button class="logout-icon" aria-label="Cerrar sesión" (click)="logout()">↗</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand brand brand-dark"><span class="brand-mark">C</span> Aula</div>
+        <div class="breadcrumb">Panel <span>/</span> {{ section === 'inicio' ? 'Inicio' : section }}</div>
+        <div class="topbar-right">
+          <span class="online-dot"></span><span>Conectado</span
+          ><button class="mobile-logout" (click)="logout()">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        @if (errorMessage) {
+        <div class="notice notice-error" role="alert">
+          <span>{{ errorMessage }}</span><button aria-label="Cerrar aviso" (click)="errorMessage = ''">×</button>
+        </div>
+        } @if (successMessage) {
+        <div class="notice notice-success" role="status">
+          <span>{{ successMessage }}</span><button aria-label="Cerrar aviso" (click)="successMessage = ''">×</button>
+        </div>
+        } @if (section === 'inicio') {
+        <section class="welcome-row">
+          <div>
+            <span class="eyebrow">RESUMEN GENERAL</span>
+            <h1>Buen día <span class="wave">✦</span></h1>
+            <p class="muted">Aquí tienes una vista rápida de tu plataforma académica.</p>
+          </div>
+          <span class="date-pill">Panel de administración</span>
+        </section>
+        <section class="stats-grid" aria-label="Resumen">
+          <article class="stat-card">
+            <div class="stat-top"><span>Cursos registrados</span><span class="stat-icon blue">▤</span></div>
+            <strong>{{ cursos.length }}</strong><small>En toda la plataforma</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Usuarios</span><span class="stat-icon violet">◉</span></div>
+            <strong>{{ usuarios.length }}</strong><small>Perfiles registrados</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Modalidades</span><span class="stat-icon mint">⌁</span></div>
+            <strong>03</strong><small>Virtual, presencial y mixta</small>
+          </article>
+        </section>
+        <section class="dashboard-grid">
+          <article class="panel recent-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Cursos recientes</h2>
+                <p class="muted">Últimos cursos disponibles</p>
+              </div>
+              <button class="text-button" (click)="navigate('cursos')">Ver todos <span>→</span></button>
+            </div>
+            @if (loading) {
+            <div class="loading-state"><ion-spinner name="crescent"></ion-spinner><span>Cargando datos...</span></div>
+            } @else if (cursos.length === 0) {
+            <div class="empty-state">
+              <span class="empty-icon">▤</span><strong>Aún no hay cursos</strong
+              ><span>Cuando registres cursos aparecerán aquí.</span
+              ><button class="text-button" (click)="navigate('cursos')">Ir a cursos →</button>
+            </div>
+            } @else {
+            <div class="course-list">
+              @for (curso of cursos.slice(0, 4); track curso.id ?? curso.codigo ?? curso.nombre ?? $index) {
+              <article class="course-row">
+                <div class="course-symbol">{{ getInitial(curso?.nombre) }}</div>
+                <div class="course-name">
+                  <strong>{{ curso?.nombre || 'Sin nombre' }}</strong
+                  ><span>{{ curso?.institucion || 'Sin institución' }} · {{ curso?.codigo || 'Sin código' }}</span>
+                </div>
+                <ion-badge>{{ curso?.nivel || 'CURSO' }}</ion-badge>
+              </article>
+              }
+            </div>
+            }
+          </article>
+          <article class="panel quick-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Accesos rápidos</h2>
+                <p class="muted">¿Qué necesitas hacer?</p>
+              </div>
+            </div>
+            <button class="quick-link" (click)="openNewCurso()">
+              <span class="quick-icon blue">＋</span
+              ><span><strong>Crear un curso</strong><small>Registra una nueva oferta académica</small></span
+              ><b>→</b>
+            </button>
+            <button class="quick-link" (click)="openNewUsuario()">
+              <span class="quick-icon violet">＋</span
+              ><span><strong>Agregar usuario</strong><small>Invita a alguien a la plataforma</small></span
+              ><b>→</b>
+            </button>
+            <button class="quick-link" (click)="navigate('reportes')">
+              <span class="quick-icon mint">↗</span
+              ><span><strong>Explorar reportes</strong><small>Consulta y filtra tus registros</small></span
+              ><b>→</b>
+            </button>
+          </article>
+        </section>
+        } @if (section === 'cursos') {
+        <section class="page-heading">
+          <div>
+            <span class="eyebrow">CATÁLOGO ACADÉMICO</span>
+            <h1>Gestión de cursos</h1>
+            <p class="muted">Crea, consulta y administra la oferta académica.</p>
+          </div>
+          <ion-button (click)="openNewCurso()">＋ Nuevo curso</ion-button>
+        </section>
+        <section class="panel table-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Todos los cursos</h2>
+              <p class="muted">{{ cursos.length }} registros encontrados</p>
+            </div>
+            <button class="refresh-button" (click)="loadCursos()" [disabled]="loading">↻ Actualizar</button>
+          </div>
+          @if (loading) {
+          <div class="loading-state"><ion-spinner name="crescent"></ion-spinner><span>Cargando cursos...</span></div>
+          } @else if (cursos.length === 0) {
+          <div class="empty-state">
+            <span class="empty-icon">▤</span><strong>No hay cursos registrados</strong
+            ><span>Agrega el primer curso para comenzar.</span
+            ><ion-button fill="outline" (click)="openNewCurso()">Crear curso</ion-button>
+          </div>
+          } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>CURSO</th>
+                  <th>CÓDIGO</th>
+                  <th>INSTITUCIÓN</th>
+                  <th>MODALIDAD</th>
+                  <th>NIVEL</th>
+                  <th><span class="sr-only">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (curso of cursos; track curso.id ?? curso.codigo ?? curso.nombre ?? $index) {
+                <tr>
+                  <td>
+                    <strong>{{ curso?.nombre || 'Sin nombre' }}</strong><small>{{ curso?.descripcion || 'Sin descripción' }}</small>
+                  </td>
+                  <td>{{ curso?.codigo || '—' }}</td>
+                  <td>{{ curso?.institucion || '—' }}</td>
+                  <td>{{ curso?.modalidad || '—' }}</td>
+                  <td><ion-badge>{{ curso?.nivel || '—' }}</ion-badge></td>
+                  <td>
+                    <div class="row-actions">
+                      <button (click)="openEditCurso(curso)">Editar</button
+                      ><button class="danger-link" (click)="deleteCurso(curso)">Eliminar</button>
+                    </div>
+                  </td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          }
+        </section>
+        } @if (section === 'usuarios') {
+        <section class="page-heading">
+          <div>
+            <span class="eyebrow">PERSONAS Y ACCESOS</span>
+            <h1>Gestión de usuarios</h1>
+            <p class="muted">Administra las cuentas y sus permisos.</p>
+          </div>
+          <ion-button (click)="openNewUsuario()">＋ Nuevo usuario</ion-button>
+        </section>
+        <section class="panel table-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Todos los usuarios</h2>
+              <p class="muted">{{ usuarios.length }} perfiles registrados</p>
+            </div>
+            <button class="refresh-button" (click)="loadUsuarios()" [disabled]="loading">↻ Actualizar</button>
+          </div>
+          @if (loading) {
+          <div class="loading-state"><ion-spinner name="crescent"></ion-spinner><span>Cargando usuarios...</span></div>
+          } @else if (usuarios.length === 0) {
+          <div class="empty-state">
+            <span class="empty-icon">◉</span><strong>No hay usuarios registrados</strong
+            ><span>Agrega un usuario para comenzar.</span
+            ><ion-button fill="outline" (click)="openNewUsuario()">Agregar usuario</ion-button>
+          </div>
+          } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>USUARIO</th>
+                  <th>CORREO</th>
+                  <th>ROL</th>
+                  <th>ESTADO</th>
+                  <th><span class="sr-only">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (usuario of usuarios; track usuario.id ?? usuario.email ?? $index) {
+                <tr>
+                  <td>
+                    <div class="user-cell">
+                      <span class="user-avatar">{{ getInitial(usuario?.name) }}</span
+                      ><strong>{{ usuario?.name || 'Sin nombre' }}</strong>
+                    </div>
+                  </td>
+                  <td>{{ usuario?.email || '—' }}</td>
+                  <td><span class="role-pill">{{ usuario?.role || 'USER' }}</span></td>
+                  <td>
+                    <span class="status-text" [class.inactive]="usuario?.status !== 'ACTIVE'"
+                      ><span></span>{{ usuario?.status || 'Sin estado' }}</span
+                    >
+                  </td>
+                  <td>
+                    <div class="row-actions">
+                      <button (click)="openEditUsuario(usuario)">Editar</button
+                      ><button class="danger-link" (click)="deleteUsuario(usuario)">Eliminar</button>
+                    </div>
+                  </td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          }
+        </section>
+        } @if (section === 'reportes') {
+        <section class="page-heading">
+          <div>
+            <span class="eyebrow">DATOS Y ANÁLISIS</span>
+            <h1>Centro de reportes</h1>
+            <p class="muted">Encuentra información con filtros específicos.</p>
+          </div>
+        </section>
+        <div class="report-tabs" role="tablist" aria-label="Tipo de reporte">
+          <button [class.selected]="report === 'usuarios'" (click)="selectReport('usuarios')">Usuarios</button
+          ><button [class.selected]="report === 'cursos'" (click)="selectReport('cursos')">
+            Cursos por nivel y modalidad</button
+          ><button [class.selected]="report === 'institucion'" (click)="selectReport('institucion')">
+            Cursos por institución
+          </button>
+        </div>
+        <section class="panel report-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>
+                {{ report === 'usuarios' ? 'Búsqueda de usuarios' : report === 'cursos' ? 'Cursos por nivel y modalidad'
+                : 'Cursos por institución' }}
+              </h2>
+              <p class="muted">Ajusta los filtros y consulta los resultados.</p>
+            </div>
+          </div>
+          @if (report === 'usuarios') {
+          <div class="filters-grid">
+            <label for="filtro-nombre"
+              >Nombre<input
+                id="filtro-nombre"
+                name="filtroNombre"
+                [(ngModel)]="filtroNombre"
+                placeholder="Ej. Ana Pérez" /></label
+            ><label for="filtro-email"
+              >Correo electrónico<input
+                id="filtro-email"
+                name="filtroEmail"
+                type="email"
+                [(ngModel)]="filtroEmail"
+                placeholder="Ej. ana@institucion.edu" /></label
+            ><ion-button (click)="runReport()" [disabled]="loading">Buscar usuarios</ion-button>
+          </div>
+          <div class="report-results">
+            @for (usuario of resultadosUsuarios; track usuario.id ?? usuario.email ?? $index) {
+            <article class="result-card">
+              <span class="user-avatar">{{ getInitial(usuario?.name) }}</span>
+              <div><strong>{{ usuario?.name || 'Sin nombre' }}</strong><small>{{ usuario?.email || '—' }}</small></div>
+              <span class="role-pill">{{ usuario?.role || 'USER' }}</span>
+            </article>
+            } @empty { @if (!loading && !errorMessage) {
+            <p class="results-hint">No hay resultados todavía. Ejecuta una búsqueda para consultar usuarios.</p>
+            } }
+          </div>
+          } @if (report === 'cursos') {
+          <div class="filters-grid two-selects">
+            <label for="filtro-nivel"
+              >Nivel<ion-select id="filtro-nivel" name="filtroNivel" [(ngModel)]="filtroNivel" interface="popover"
+                ><ion-select-option value="TODOS">Todos los niveles</ion-select-option
+                ><ion-select-option value="BASICO">Básico</ion-select-option
+                ><ion-select-option value="INTERMEDIO">Intermedio</ion-select-option
+                ><ion-select-option value="AVANZADO">Avanzado</ion-select-option></ion-select
+              ></label
+            >
+            <label for="filtro-modalidad"
+              >Modalidad<ion-select
+                id="filtro-modalidad"
+                name="filtroModalidad"
+                [(ngModel)]="filtroModalidad"
+                interface="popover"
+                ><ion-select-option value="TODOS">Todas las modalidades</ion-select-option
+                ><ion-select-option value="VIRTUAL">Virtual</ion-select-option
+                ><ion-select-option value="PRESENCIAL">Presencial</ion-select-option
+                ><ion-select-option value="SEMIPRESENCIAL">Semipresencial</ion-select-option></ion-select
+              ></label
+            ><ion-button (click)="runReport()" [disabled]="loading">Filtrar cursos</ion-button>
+          </div>
+          <div class="report-results">
+            @for (curso of resultadosCursos; track curso.id ?? curso.codigo ?? curso.nombre ?? $index) {
+            <article class="report-course">
+              <div class="course-symbol">{{ getInitial(curso?.nombre) }}</div>
+              <div>
+                <strong>{{ curso?.nombre || 'Sin nombre' }}</strong
+                ><small>{{ curso?.codigo || 'Sin código' }} · {{ curso?.institucion || 'Sin institución' }}</small>
+              </div>
+              <ion-badge>{{ curso?.modalidad || curso?.nivel || 'CURSO' }}</ion-badge>
+            </article>
+            } @empty { @if (!loading && !errorMessage) {
+            <p class="results-hint">No hay resultados todavía. Selecciona los filtros y consulta.</p>
+            } }
+          </div>
+          } @if (report === 'institucion') {
+          <div class="filters-grid institution-filter">
+            <label for="filtro-institucion"
+              >Institución<input
+                id="filtro-institucion"
+                name="filtroInstitucion"
+                [(ngModel)]="filtroInstitucion"
+                placeholder="Ej. UDC"
+                (keyup.enter)="runReport()" /></label
+            ><ion-button (click)="runReport()" [disabled]="loading">Buscar cursos</ion-button>
+          </div>
+          <div class="report-results">
+            @for (curso of resultadosCursos; track curso.id ?? curso.codigo ?? curso.nombre ?? $index) {
+            <article class="report-course">
+              <div class="course-symbol">{{ getInitial(curso?.nombre) }}</div>
+              <div>
+                <strong>{{ curso?.nombre || 'Sin nombre' }}</strong
+                ><small
+                  >{{ curso?.codigo || 'Sin código' }} · {{ curso?.nivel || 'Sin nivel' }} · {{ curso?.modalidad || 'Sin
+                  modalidad' }}</small
+                >
+              </div>
+              <ion-badge>{{ curso?.institucion || 'CURSO' }}</ion-badge>
+            </article>
+            } @empty { @if (!loading && !errorMessage) {
+            <p class="results-hint">Ingresa una institución para consultar sus cursos.</p>
+            } }
+          </div>
+          } @if (loading) {
+          <div class="loading-state">
+            <ion-spinner name="crescent"></ion-spinner><span>Consultando el reporte...</span>
+          </div>
+          }
+        </section>
+        }
+      </div>
+    </main>
+  </div>
+  } @if (cursoFormOpen) {
+  <div class="modal-backdrop">
+    <section class="form-modal" role="dialog" aria-modal="true" aria-labelledby="curso-form-title">
+      <div class="modal-heading">
+        <div>
+          <span class="eyebrow">CATÁLOGO ACADÉMICO</span>
+          <h2 id="curso-form-title">{{ editingCurso ? 'Editar curso' : 'Nuevo curso' }}</h2>
+        </div>
+        <button class="close-button" aria-label="Cerrar" (click)="closeCursoForm()">×</button>
+      </div>
+      <form (ngSubmit)="saveCurso()">
+        <div class="form-grid">
+          <label class="span-two" for="curso-nombre"
+            >Nombre del curso<input
+              id="curso-nombre"
+              name="cursoNombre"
+              [(ngModel)]="cursoForm.nombre"
+              required
+              placeholder="Ej. Introducción a la programación"
+          /></label>
+          <label for="curso-codigo"
+            >Código<input
+              id="curso-codigo"
+              name="cursoCodigo"
+              [(ngModel)]="cursoForm.codigo"
+              required
+              placeholder="Ej. INF-101" /></label
+          ><label for="curso-institucion"
+            >Institución<input
+              id="curso-institucion"
+              name="cursoInstitucion"
+              [(ngModel)]="cursoForm.institucion"
+              placeholder="Ej. UDC"
+          /></label>
+          <label class="span-two" for="curso-descripcion"
+            >Descripción<ion-textarea
+              id="curso-descripcion"
+              name="cursoDescripcion"
+              [(ngModel)]="cursoForm.descripcion"
+              rows="3"
+              placeholder="Describe brevemente el curso"
+            ></ion-textarea
+          ></label>
+          <label for="curso-modalidad"
+            >Modalidad<ion-select
+              id="curso-modalidad"
+              name="cursoModalidad"
+              [(ngModel)]="cursoForm.modalidad"
+              interface="popover"
+              ><ion-select-option value="VIRTUAL">Virtual</ion-select-option
+              ><ion-select-option value="PRESENCIAL">Presencial</ion-select-option
+              ><ion-select-option value="SEMIPRESENCIAL">Semipresencial</ion-select-option></ion-select
+            ></label
+          >
+          <label for="curso-nivel"
+            >Nivel<ion-select id="curso-nivel" name="cursoNivel" [(ngModel)]="cursoForm.nivel" interface="popover"
+              ><ion-select-option value="BASICO">Básico</ion-select-option
+              ><ion-select-option value="INTERMEDIO">Intermedio</ion-select-option
+              ><ion-select-option value="AVANZADO">Avanzado</ion-select-option></ion-select
+            ></label
+          >
+          <label class="span-two" for="curso-ubicacion"
+            >Ubicación (latitud, longitud)
+            <div class="location-field">
+              <input
+                id="curso-ubicacion"
+                name="cursoUbicacion"
+                [(ngModel)]="cursoForm.ubicacion"
+                placeholder="Ej. 4.6097, -74.0817"
+              /><ion-button fill="outline" type="button" (click)="useCurrentLocation()" [disabled]="loading"
+                >⌖ GPS</ion-button
+              >
+            </div></label
+          >
+        </div>
+        <div class="modal-actions">
+          <ion-button fill="clear" type="button" (click)="closeCursoForm()">Cancelar</ion-button
+          ><ion-button type="submit" [disabled]="loading"
+            >{{ editingCurso ? 'Guardar cambios' : 'Crear curso' }}</ion-button
+          >
+        </div>
+      </form>
+    </section>
+  </div>
+  } @if (usuarioFormOpen) {
+  <div class="modal-backdrop">
+    <section class="form-modal form-modal-small" role="dialog" aria-modal="true" aria-labelledby="usuario-form-title">
+      <div class="modal-heading">
+        <div>
+          <span class="eyebrow">PERSONAS Y ACCESOS</span>
+          <h2 id="usuario-form-title">{{ editingUsuario ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+        </div>
+        <button class="close-button" aria-label="Cerrar" (click)="closeUsuarioForm()">×</button>
+      </div>
+      <form (ngSubmit)="saveUsuario()">
+        <div class="form-grid">
+          <label class="span-two" for="usuario-nombre"
+            >Nombre completo<input
+              id="usuario-nombre"
+              name="usuarioNombre"
+              [(ngModel)]="usuarioForm.name"
+              required
+              placeholder="Ej. Ana Pérez"
+          /></label>
+          <label class="span-two" for="usuario-email"
+            >Correo electrónico<input
+              id="usuario-email"
+              name="usuarioEmail"
+              type="email"
+              [(ngModel)]="usuarioForm.email"
+              required
+              placeholder="nombre@institucion.edu"
+          /></label>
+          <label class="span-two" for="usuario-password"
+            >Contraseña<input
+              id="usuario-password"
+              name="usuarioPassword"
+              type="password"
+              [(ngModel)]="usuarioForm.password"
+              [required]="!editingUsuario"
+              [placeholder]="editingUsuario ? 'Dejar en blanco para conservar' : 'Contraseña inicial'"
+          /></label>
+          <label for="usuario-rol"
+            >Rol<ion-select id="usuario-rol" name="usuarioRol" [(ngModel)]="usuarioForm.role" interface="popover"
+              ><ion-select-option value="ADMIN">Administrador</ion-select-option
+              ><ion-select-option value="USER">Usuario</ion-select-option></ion-select
+            ></label
+          >
+          <label for="usuario-estado"
+            >Estado<ion-select
+              id="usuario-estado"
+              name="usuarioEstado"
+              [(ngModel)]="usuarioForm.status"
+              interface="popover"
+              ><ion-select-option value="ACTIVE">Activo</ion-select-option
+              ><ion-select-option value="INACTIVE">Inactivo</ion-select-option
+              ><ion-select-option value="PENDING">Pendiente</ion-select-option
+              ><ion-select-option value="BLOCKED">Bloqueado</ion-select-option></ion-select
+            ></label
+          >
+        </div>
+        <div class="modal-actions">
+          <ion-button fill="clear" type="button" (click)="closeUsuarioForm()">Cancelar</ion-button
+          ><ion-button type="submit" [disabled]="loading"
+            >{{ editingUsuario ? 'Guardar cambios' : 'Crear usuario' }}</ion-button
+          >
+        </div>
+      </form>
+    </section>
+  </div>
+  }
+</ion-content>
